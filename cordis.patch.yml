@@ -1,0 +1,9 @@
+# Settings-gated Auto review model overrides.
+#
+# Inserts one Host row plus its browser half. Both are inactive with the
+# default empty config: Auto review requests keep the session's own model
+# until a provider + model (and optional reasoning effort) is chosen in
+# Settings → Auto review.
+- insert:
+    - id: auto-review-model
+      name: dsh-auto-review-model

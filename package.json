@@ -1,0 +1,63 @@
+{
+  "name": "dsh-auto-review-model",
+  "version": "0.1.0",
+  "private": true,
+  "description": "自动审查可以选择审查模型与思考强度；默认跟随会话当前模型 / Choose the model and reasoning effort used by Auto review, defaulting to the session model",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "auto-review"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "bundledDependencies": [
+    "@deepseek-ai/schemastery",
+    "@deepseek-ai/cosmokit"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0 || ~4.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test/host.test.mjs test/client.test.mjs",
+    "pack:share": "node scripts/pack.mjs"
+  }
+}
