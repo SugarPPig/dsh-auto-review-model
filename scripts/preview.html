@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>dsh-auto-review-model · 设置页界面示意</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --panel: #11151d;
+    --panel-2: #151a24;
+    --line: #232a38;
+    --line-soft: #1a202b;
+    --text: #e8ecf4;
+    --muted: #8d98ab;
+    --faint: #5f6b7e;
+    --accent: #7c9cff;
+    --accent-strong: #5b7cfa;
+    --green: #49d19b;
+    --shadow: 0 24px 64px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  body {
+    width: 1280px; height: 860px; overflow: hidden;
+    font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    color: var(--text); -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; width: 1280px; height: 860px; position: relative; overflow: hidden; }
+  .bg-glow { position: absolute; pointer-events: none; border-radius: 999px; filter: blur(80px); opacity: .55; }
+  .glow-a { width: 480px; height: 480px; right: -150px; top: -180px; background: rgba(67,95,200,.26); }
+  .glow-b { width: 360px; height: 360px; left: 420px; bottom: -200px; background: rgba(30,140,140,.14); }
+
+  /* Settings navigation */
+  .sidebar {
+    width: 252px; height: 860px; flex: none; position: relative; z-index: 1;
+    background: #0d1118; border-right: 1px solid var(--line-soft);
+    padding: 26px 16px 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(145deg,#3b5bdb,#243b9e); box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .brand-name { font-size: 15px; font-weight: 650; letter-spacing: .2px; }
+  .brand-sub { font-size: 11.5px; color: var(--faint); margin-top: 1px; }
+  .nav-caption { padding: 0 12px 8px; color: var(--faint); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    height: 38px; border-radius: 9px; padding: 0 12px; display: flex; align-items: center; gap: 11px;
+    color: #a7b1c2; font-size: 13.5px;
+  }
+  .nav-item svg { opacity: .72; flex: none; }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(91,124,250,.20), rgba(91,124,250,.08));
+    color: #dbe4ff; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(124,156,255,.16);
+  }
+  .nav-item.active svg { opacity: 1; color: var(--accent); }
+  .nav-item .tag { margin-left: auto; font-size: 10px; color: #9fb4ff; background: rgba(124,156,255,.12); border: 1px solid rgba(124,156,255,.2); padding: 2px 6px; border-radius: 999px; font-weight: 500; }
+  .nav-divider { height: 1px; margin: 16px 10px; background: var(--line-soft); }
+  .plugin-card { margin-top: 28px; padding: 13px 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(255,255,255,.018); }
+  .plugin-card .kicker { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #aab4c5; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(73,209,155,.12); }
+  .plugin-card .name { margin-top: 7px; font-size: 12.5px; font-weight: 600; color: #d8deea; }
+  .plugin-card .note { margin-top: 4px; font-size: 11px; line-height: 1.55; color: var(--faint); }
+  .sidebar-footer { position: absolute; left: 26px; bottom: 20px; font-size: 11px; color: #4c5668; }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; position: relative; z-index: 1; padding: 32px 56px 0; overflow: hidden; }
+  .preview-pill {
+    position: absolute; right: 44px; top: 32px; display: flex; align-items: center; gap: 7px;
+    height: 27px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; color: #aab6cc;
+    border: 1px solid var(--line); background: rgba(17,21,29,.72);
+  }
+  .preview-pill .info { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #76839a; display: grid; place-items: center; font-size: 9.5px; color: #aab6cc; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; height: 27px; color: var(--faint); font-size: 12px; }
+  .breadcrumb .sep { opacity: .5; }
+  .breadcrumb .here { color: #a8b3c7; }
+  h1 { margin: 15px 0 0; font-size: 25px; line-height: 34px; font-weight: 650; letter-spacing: -.2px; color: #f2f5fa; }
+  .intro { margin: 9px 0 0; max-width: 760px; font-size: 13.5px; line-height: 1.8; color: var(--muted); }
+  .intro strong { color: #b9c4d8; font-weight: 550; }
+  .status-row { display: flex; align-items: center; gap: 9px; margin-top: 17px; font-size: 12px; color: #9fb0c7; }
+  .status-chip { display: inline-flex; align-items: center; gap: 7px; height: 25px; padding: 0 10px; border-radius: 7px; background: rgba(73,209,155,.075); border: 1px solid rgba(73,209,155,.17); color: #9ee3c5; }
+
+  .settings-card { display: flex; flex-direction: column; margin-top: 21px; width: 878px; border-radius: 15px; border: 1px solid var(--line); background: linear-gradient(180deg, #121721 0%, #10141d 100%); box-shadow: 0 16px 44px rgba(0,0,0,.22); }
+  .field { position: relative; padding: 19px 22px 20px; }
+  .field:first-child { order: 2; border-top: 1px solid var(--line-soft); padding-bottom: 257px; }
+  .field:nth-child(2) { order: 1; }
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; }
+  label.title { font-size: 13.5px; font-weight: 620; color: #e3e8f2; letter-spacing: .1px; }
+  .field .hint { margin-top: 5px; font-size: 12px; line-height: 1.65; color: #768298; max-width: 720px; }
+  .select-shell { position: relative; margin-top: 12px; width: 548px; }
+  .select {
+    height: 40px; width: 100%; border-radius: 9px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    border: 1px solid rgba(124,156,255,.52); background: #10151f; color: #e8edf8; font-size: 13px;
+    box-shadow: 0 0 0 3px rgba(91,124,250,.11), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .select.closed { border-color: #2b3444; box-shadow: inset 0 1px 0 rgba(255,255,255,.025); }
+  .provider-glyph { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; font-size: 10px; font-weight: 700; background: rgba(124,156,255,.16); color: #a8bbff; }
+  .select .value { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select .value .muted { color: #8a96aa; }
+  .select .slash { color: #465167; margin: 0 3px; }
+  .chev { color: #7f8ca3; flex: none; transition: none; }
+  .menu {
+    position: absolute; z-index: 4; left: 0; right: 0; top: 46px; padding: 7px; border-radius: 11px;
+    background: #171c28; border: 1px solid #303a4d; box-shadow: var(--shadow);
+  }
+  .menu-group-title { padding: 8px 10px 5px; display: flex; align-items: center; gap: 7px; color: #7e8aa0; font-size: 10.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
+  .option { height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 9px; border-radius: 7px; font-size: 12.8px; color: #c6cfdf; }
+  .option .opt-main { flex: 1; }
+  .option .opt-sub { color: #6e7a90; font-size: 11px; }
+  .option.selected { background: linear-gradient(90deg, rgba(91,124,250,.22), rgba(91,124,250,.10)); color: #eef2ff; }
+  .option .check { color: #9bb1ff; width: 15px; display: inline-grid; place-items: center; }
+  .option .badge { font-size: 10px; color: #8fa6ff; border: 1px solid rgba(124,156,255,.22); border-radius: 5px; padding: 1px 5px; background: rgba(124,156,255,.07); }
+  .menu-divider { height: 1px; background: #262f40; margin: 6px 4px; }
+  .ripple { position: absolute; top: -3px; right: 11px; width: 1px; height: 7px; background: #3a465c; }
+
+  /* Status footer inside card sits below the expanded menu; it is part of the illustration only. */
+  .card-bottom { order: 3; display: flex; align-items: center; justify-content: space-between; padding: 15px 22px; border-top: 1px solid var(--line-soft); background: rgba(9,12,18,.28); border-radius: 0 0 15px 15px; }
+  .effective { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8794aa; }
+  .effective .spark { color: #7c9cff; }
+  .effective b { color: #b9c6dd; font-weight: 560; }
+  .btn-ghost { height: 31px; padding: 0 12px; border-radius: 8px; border: 1px solid #2d3749; background: #151b27; color: #aab6ca; font-size: 12px; display: inline-flex; align-items: center; gap: 7px; }
+  .footnote { margin-top: 23px; width: 878px; display: flex; align-items: center; justify-content: space-between; color: #4d586c; font-size: 11px; }
+  .footnote .safe { display: flex; align-items: center; gap: 6px; }
+  .footnote svg { opacity: .7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bg-glow glow-a"></div>
+  <div class="bg-glow glow-b"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3.5c3.6 2.2 6.2 5.9 6.2 9.4 0 3.6-2.7 6.1-6.2 7.6-3.5-1.5-6.2-4-6.2-7.6 0-3.5 2.6-7.2 6.2-9.4Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v8.2M9.1 11.2c1.2.7 1.9 1.9 2.9 3.6M14.9 11.2c-1.2.7-1.9 1.9-2.9 3.6" stroke="#dfe7ff" stroke-width="1.25" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">设置</div>
+        <div class="brand-sub">Settings</div>
+      </div>
+    </div>
+    <div class="nav-caption">偏好设置</div>
+    <nav class="nav">
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19 12a7 7 0 0 0-.12-1.3l1.8-1.35-1.9-3.3-2.1.85A7 7 0 0 0 14.1 5.3L13.8 3h-3.6l-.3 2.3a7 7 0 0 0-2.58 1.6l-2.1-.85-1.9 3.3L5.12 10.7a7 7 0 0 0 0 2.6l-1.8 1.35 1.9 3.3 2.1-.85a7 7 0 0 0 2.58 1.6l.3 2.3h3.6l.3-2.3a7 7 0 0 0 2.58-1.6l2.1.85 1.9-3.3-1.8-1.35c.08-.42.12-.85.12-1.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>通用</div>
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5c0-1.3-1.05-2.3-2.4-2.3H16a2 2 0 0 1-2-2V6.1c0-1.4-.9-2.6-2-2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7.6" cy="11" r="1.05" fill="currentColor"/><circle cx="10" cy="7.6" r="1.05" fill="currentColor"/><circle cx="14" cy="7.3" r="1.05" fill="currentColor"/><circle cx="8.2" cy="15" r="1.05" fill="currentColor"/></svg>外观</div>
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m12 3.2 8.2 4.2v9.2L12 20.8l-8.2-4.2V7.4L12 3.2Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><path d="m3.9 7.5 8.1 4.2 8.1-4.2M12 11.7v9" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>模型</div>
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 4h6M10 4v5.2l-4.3 7.4A2.6 2.6 0 0 0 8 20.5h8a2.6 2.6 0 0 0 2.3-3.9L14 9.2V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 15.2h9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>智能体与工具</div>
+      <div class="nav-divider"></div>
+      <div class="nav-caption">扩展</div>
+      <div class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6.3v5.2c0 4.35 3.05 7.95 7.5 9.5 4.45-1.55 7.5-5.15 7.5-9.5V6.3L12 3Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="m8.8 12.1 2.15 2.2 4.35-4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>自动审查<span class="tag">插件</span>
+      </div>
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8.5 6.5 4 12l4.5 5.5M15.5 6.5 20 12l-4.5 5.5M13.3 4.8l-2.6 14.4" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>开发者</div>
+      <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.5"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 1.6-.06-.06A1.7 1.7 0 0 0 16.26 18a1.7 1.7 0 0 0-1.02 1.56V19.7h-2.26v-.1A1.7 1.7 0 0 0 11.95 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.6-1.6.06-.06A1.7 1.7 0 0 0 8.8 14.9a1.7 1.7 0 0 0-1.55-1.02H7.1v-2.26h.1A1.7 1.7 0 0 0 8.8 10.1a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.6-1.6.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.02-1.56v-.1h2.26v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.6 1.6-.06.06A1.7 1.7 0 0 0 19.4 10.1a1.7 1.7 0 0 0 1.55 1.02h.1v2.26h-.1a1.7 1.7 0 0 0-1.55 1.03Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>其他</div>
+    </nav>
+    <div class="plugin-card">
+      <div class="kicker"><span class="dot"></span>第三方插件已启用</div>
+      <div class="name">dsh-auto-review-model</div>
+      <div class="note">仅影响自动审查请求<br>不改动主对话模型</div>
+    </div>
+    <div class="sidebar-footer">界面示意 · 非实机截图</div>
+  </aside>
+
+  <main class="main">
+    <div class="preview-pill"><span class="info">i</span>界面示意 · 实际外观以 DSH 主题为准</div>
+    <div class="breadcrumb"><span>设置</span><span class="sep">/</span><span>扩展</span><span class="sep">/</span><span class="here">自动审查</span></div>
+    <h1>自动审查模型</h1>
+    <p class="intro">自动审查会在审查工具调用前向模型发起额外请求。默认跟随当前会话的模型；你可以在这里<strong>固定审查所用的模型与思考强度</strong>，只影响自动审查请求，不会改变会话本身的模型。</p>
+    <div class="status-row"><span class="status-chip"><span class="dot"></span>已保存</span><span>更改会立即对新的自动审查请求生效，无需重启 DSH</span></div>
+
+    <section class="settings-card">
+      <div class="field">
+        <div class="field-head"><label class="title">审查模型</label></div>
+        <div class="hint">“跟随会话模型”会随每个会话当前选择的模型变化；固定模型后，所有自动审查请求都会使用这里选择的模型。</div>
+        <div class="select-shell">
+          <div class="select" role="listbox" aria-expanded="true" aria-label="审查模型">
+            <span class="provider-glyph">A</span>
+            <span class="value">Acme AI<span class="slash">/</span>Fast Coder</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6.5 14.5 5.5-5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="menu" role="listbox" aria-label="模型列表示意">
+            <div class="ripple"></div>
+            <div class="option"><span class="opt-main">跟随会话模型（默认）</span></div>
+            <div class="menu-divider"></div>
+            <div class="menu-group-title"><span class="provider-glyph" style="width:16px;height:16px;font-size:8px;border-radius:5px">A</span>Acme AI</div>
+            <div class="option selected"><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19 6.9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="opt-main">Fast Coder</span><span class="badge">当前</span></div>
+            <div class="option"><span class="check"></span><span class="opt-main">Deep Reasoner</span><span class="opt-sub">更强推理</span></div>
+            <div class="menu-divider"></div>
+            <div class="menu-group-title"><span class="provider-glyph" style="width:16px;height:16px;font-size:8px;border-radius:5px;background:rgba(73,209,155,.12);color:#8fe0c0">L</span>Local</div>
+            <div class="option"><span class="check"></span><span class="opt-main">Qwen 9B <span class="opt-sub">· 本地模型</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label class="title">思考强度</label></div>
+        <div class="hint">决定审查模型推理时投入的思考强度。可选档位来自所选模型的能力声明。</div>
+        <div class="select-shell" style="width:548px;margin-top:12px">
+          <div class="select closed" aria-label="思考强度">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color:#9aa8c2"><path d="M13.2 2.8 5.5 13.4h5.6l-.8 7.8 7.7-10.6h-5.6l.8-7.8Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/></svg>
+            <span class="value">低 <span class="muted">（low）</span></span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="card-bottom">
+        <div class="effective"><span class="spark">✦</span><span>当前生效：固定模型 <b>Fast Coder</b> · 思考强度 <b>低（low）</b></span></div>
+        <button class="btn-ghost" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.9M4.5 4.5v4.4h4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>恢复跟随会话</button>
+      </div>
+    </section>
+    <div class="footnote">
+      <span class="safe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6.3v5.2c0 4.35 3.05 7.95 7.5 9.5 4.45-1.55 7.5-5.15 7.5-9.5V6.3L12 3Z" stroke="currentColor" stroke-width="1.6"/></svg>非官方社区插件 · 本图为界面示意，示例提供方与模型均为虚构</span>
+      <span>dsh-auto-review-model v0.1.0</span>
+    </div>
+  </main>
+</div>
+</body>
+</html>
